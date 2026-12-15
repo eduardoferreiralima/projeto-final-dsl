@@ -45,12 +45,12 @@ equacao exemplo {
 - `examples/duas-raizes.bh`: exemplo executável da DSL.
 - `fase-1/`: código Python e documentação da primeira fase.
 - `docs/`: enunciado do projeto final.
-- `RELATORIO_FINAL_BHASKARADSL.md`: rascunho do relatório acadêmico, com campos a completar.
+- `RELATORIO_FINAL_BHASKARADSL.md`: relatório acadêmico final.
 - `RELATORIO_IMPLEMENTACAO_CLOJURE.md`: histórico de implementação e validação.
 - `ROTEIRO_APRESENTACAO_BHASKARADSL.md`: roteiro de apresentação e demonstração.
 - `GUIA_GRAVACAO.md`: sequência de comandos e falas para o vídeo.
 - `demo.ps1` e `ROTEIRO_LEITURA_VIDEO.md`: script que executa a demonstração passo a passo e texto para leitura durante a gravação.
-- `docs/Relatorio_Final_BhaskaraDSL.pdf`: rascunho formatado em duas páginas; preencher integrantes e revisar antes da entrega.
+- `docs/Relatorio_Final_BhaskaraDSL.pdf`: relatório formatado em três páginas, gerado por `docs/gerar_relatorio.py`.
 - `CONTRIBUTING.md`: convenção de commits e orientações de contribuição.
 
 O comando principal termina com código 0 em sucesso e 1 em qualquer erro (sintaxe, tipo ou semântica). Palavras-chave exigem fronteira de palavra: `calcularraizes;` é erro sintático.
