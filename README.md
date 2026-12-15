@@ -49,6 +49,7 @@ equacao exemplo {
 - `RELATORIO_IMPLEMENTACAO_CLOJURE.md`: histórico de implementação e validação.
 - `ROTEIRO_APRESENTACAO_BHASKARADSL.md`: roteiro de apresentação e demonstração.
 - `GUIA_GRAVACAO.md`: sequência de comandos e falas para o vídeo.
+- `ESTUDO_CODIGO.md`: explicação de cada função e perguntas prováveis para a apresentação.
 - `demo.ps1` e `ROTEIRO_LEITURA_VIDEO.md`: script que executa a demonstração passo a passo e texto para leitura durante a gravação.
 - `docs/Relatorio_Final_BhaskaraDSL.pdf`: relatório formatado em três páginas, gerado por `docs/gerar_relatorio.py`.
 - `CONTRIBUTING.md`: convenção de commits e orientações de contribuição.
