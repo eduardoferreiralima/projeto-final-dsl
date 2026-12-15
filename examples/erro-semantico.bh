@@ -1,0 +1,7 @@
+equacao exemplo {
+  a = 1;
+  b = -5;
+  c = 6;
+  calcular raizes;
+  mostrar resultado;
+}

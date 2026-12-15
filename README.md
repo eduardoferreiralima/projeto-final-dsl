@@ -48,17 +48,17 @@ equacao exemplo {
 - `RELATORIO_FINAL_BHASKARADSL.md`: rascunho do relatório acadêmico, com campos a completar.
 - `RELATORIO_IMPLEMENTACAO_CLOJURE.md`: histórico de implementação e validação.
 - `ROTEIRO_APRESENTACAO_BHASKARADSL.md`: roteiro de apresentação e demonstração.
+- `GUIA_GRAVACAO.md`: sequência de comandos e falas para o vídeo.
+- `docs/Relatorio_Final_BhaskaraDSL.pdf`: rascunho formatado em duas páginas; preencher integrantes e revisar antes da entrega.
 - `CONTRIBUTING.md`: convenção de commits e orientações de contribuição.
 
 O parser retorna `{:ast ...}` no sucesso ou `{:erro ... :pos ...}` na falha. A posição é um índice começando em zero; o comando principal a apresenta como linha e coluna. O combinador `p-or` usa escolha ordenada: a primeira alternativa bem-sucedida prevalece.
 
-O verificador `check` aceita uma AST e, opcionalmente, um ambiente inicial. Ele valida os tipos numéricos dos coeficientes e as regras de uso de delta e raízes. Pela gramática original, `a = "um";` é rejeitado na análise sintática antes de chegar ao verificador. Para demonstrar um erro de tipo sem alterar essa gramática, pode-se modificar uma AST em memória e chamar `check`:
+O verificador `check` aceita uma AST e, opcionalmente, um ambiente inicial. Ele valida os tipos numéricos dos coeficientes e as regras de uso de delta e raízes. A gramática foi estendida para reconhecer texto entre aspas em coeficientes, permitindo demonstrar um erro de tipo a partir de um arquivo; somente números são valores válidos.
 
 ```clojure
-(require '[paradigmas.parser :as p] '[paradigmas.type-checker :as t])
-(def ast (:ast (p/parse "equacao e { a = 1; b = 2; c = 1; calcular delta; }")))
-(t/check (assoc-in ast [:coeficientes :a] "um") {})
-;; [{:tipo :tipo, :mensagem "a deve ser número", :pos 12}]
+clojure -M:run examples\erro-tipo.bh
+;; a deve ser número na linha 2, coluna 3
 ```
 
-Esse exemplo de erro de tipo atua diretamente sobre a AST; a DSL textual original não contém uma expressão sintaticamente válida que atribua uma string a um coeficiente. Se for necessário demonstrar o erro de tipo a partir de um arquivo da DSL, é preciso combinar com a professora uma extensão da gramática.
+A gramática original aceitava apenas números. A extensão preserva seus programas válidos e torna explícita a separação entre erros sintáticos e de tipo. Literais de texto não suportam escapes ou quebras de linha.
