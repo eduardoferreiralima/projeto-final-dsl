@@ -26,18 +26,23 @@
         column (- position last-newline)]
     (str (or erro mensagem "erro") " na linha " line ", coluna " column)))
 
-(defn rodar
-  "Executes source, prints outputs or errors, and returns the exit status
-  (0 on success, 1 on any error). Input/output lives here, at the edge."
+(defn relatorio
+  "Pure function: turns the source into {:status n :linhas [...]}, where
+  status is 0 on success and 1 on any error."
   [source]
   (let [result (executar source)]
     (if (:resultado result)
-      (do (doseq [line (get-in result [:resultado :outputs])]
-            (println line))
-          0)
-      (do (doseq [error (or (:erros result) [result])]
-            (println (format-error error source)))
-          1))))
+      {:status 0 :linhas (get-in result [:resultado :outputs])}
+      {:status 1 :linhas (mapv #(format-error % source)
+                               (or (:erros result) [result]))})))
+
+(defn rodar
+  "Prints the report lines and returns the exit status. Input/output lives
+  here, at the edge."
+  [source]
+  (let [{:keys [status linhas]} (relatorio source)]
+    (run! println linhas)
+    status))
 
 (defn -main
   [& args]

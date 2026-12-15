@@ -11,21 +11,25 @@
   (is (:erro (parser/parse "equacao e { a = 1; b = 2; c = 1; mostrar deltax; }")))
   (is (:ast (parser/parse "equacao e{a=1;b=2;c=1;calcular delta;}"))))
 
-(deftest rodar-devolve-status-e-posicao-de-erro
-  (let [saida (fn [fonte]
-                (let [status (atom nil)
-                      texto (with-out-str (reset! status (core/rodar fonte)))]
-                  [@status texto]))
-        [ok-status ok-texto] (saida core/exemplo)
-        [sint-status sint-texto] (saida "equacao e {\n  a = 1\n  b = 2; c = 1; calcular delta; }")
-        [sem-status sem-texto] (saida "equacao e { a = 1; b = 2; c = 1; calcular raizes; }")]
-    (is (= 0 ok-status))
-    (is (= "x1 = 3\nx2 = 2\n" (clojure.string/replace ok-texto "\r\n" "\n")))
-    (is (= 1 sint-status))
-    (is (.contains ^String sint-texto "na linha 3, coluna 3"))
-    (is (= 1 sem-status))
-    (is (.contains ^String sem-texto "calcule o delta antes das raízes"))
-    (is (= 1 (first (saida "equacao e { a = 1; b = 0; c = 1; calcular delta; calcular raizes; }"))))))
+(deftest relatorio-devolve-status-e-posicao-de-erro
+  (let [ok (core/relatorio core/exemplo)
+        sintaxe (core/relatorio "equacao e {\n  a = 1\n  b = 2; c = 1; calcular delta; }")
+        semantico (core/relatorio "equacao e { a = 1; b = 2; c = 1; calcular raizes; }")
+        sem-raizes (core/relatorio "equacao e { a = 1; b = 0; c = 1; calcular delta; calcular raizes; }")]
+    (is (= {:status 0 :linhas ["x1 = 3" "x2 = 2"]} ok))
+    (is (= 1 (:status sintaxe)))
+    (is (= ["esperava \";\" na linha 3, coluna 3"] (:linhas sintaxe)))
+    (is (= 1 (:status semantico)))
+    (is (= ["calcule o delta antes das raízes na linha 1, coluna 34"] (:linhas semantico)))
+    (is (= 1 (:status sem-raizes)))
+    (is (= "a equação não possui raízes reais na linha 1, coluna 50"
+           (first (:linhas sem-raizes))))))
+
+(deftest rodar-imprime-e-devolve-status
+  (is (= "x1 = 3\nx2 = 2\n"
+         (clojure.string/replace (with-out-str (core/rodar core/exemplo)) "\r\n" "\n")))
+  (is (= 0 (binding [*out* (java.io.StringWriter.)] (core/rodar core/exemplo))))
+  (is (= 1 (binding [*out* (java.io.StringWriter.)] (core/rodar "equacao e {")))))
 
 (deftest combinadores-basicos
   (let [state {:source "abc" :pos 0}]
