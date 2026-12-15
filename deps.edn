@@ -1,0 +1,7 @@
+{:paths ["src" "resources" "test"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}}
+ :aliases
+ {:run {:main-opts ["-m" "paradigmas.core"]}
+  :test {:main-opts
+         ["-e"
+          "(require 'clojure.test 'paradigmas.core-test) (let [resultado (clojure.test/run-tests 'paradigmas.core-test)] (System/exit (if (zero? (+ (:fail resultado) (:error resultado))) 0 1)))"]}}}
