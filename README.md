@@ -52,6 +52,8 @@ equacao exemplo {
 - `docs/Relatorio_Final_BhaskaraDSL.pdf`: rascunho formatado em duas páginas; preencher integrantes e revisar antes da entrega.
 - `CONTRIBUTING.md`: convenção de commits e orientações de contribuição.
 
+O comando principal termina com código 0 em sucesso e 1 em qualquer erro (sintaxe, tipo ou semântica). Palavras-chave exigem fronteira de palavra: `calcularraizes;` é erro sintático.
+
 O parser retorna `{:ast ...}` no sucesso ou `{:erro ... :pos ...}` na falha. A posição é um índice começando em zero; o comando principal a apresenta como linha e coluna. O combinador `p-or` usa escolha ordenada: a primeira alternativa bem-sucedida prevalece.
 
 O verificador `check` aceita uma AST e, opcionalmente, um ambiente inicial. Ele valida os tipos numéricos dos coeficientes e as regras de uso de delta e raízes. A gramática foi estendida para reconhecer texto entre aspas em coeficientes, permitindo demonstrar um erro de tipo a partir de um arquivo; somente números são valores válidos.
