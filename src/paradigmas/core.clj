@@ -3,11 +3,6 @@
             [paradigmas.parser :as parser]
             [paradigmas.type-checker :as type-checker]))
 
-(defn saudacao
-  "Cria uma saudação simples para o nome informado."
-  [nome]
-  (str "Olá, " nome "!"))
-
 (def exemplo
   "equacao exemplo {\n  a = 1;\n  b = -5;\n  c = 6;\n  calcular delta;\n  calcular raizes;\n  mostrar resultado;\n}")
 
@@ -31,14 +26,22 @@
         column (- position last-newline)]
     (str (or erro mensagem "erro") " na linha " line ", coluna " column)))
 
+(defn rodar
+  "Executes source, prints outputs or errors, and returns the exit status
+  (0 on success, 1 on any error). Input/output lives here, at the edge."
+  [source]
+  (let [result (executar source)]
+    (if (:resultado result)
+      (do (doseq [line (get-in result [:resultado :outputs])]
+            (println line))
+          0)
+      (do (doseq [error (or (:erros result) [result])]
+            (println (format-error error source)))
+          1))))
+
 (defn -main
   [& args]
   (let [source (if-let [path (first args)]
                  (slurp path)
-                 exemplo)
-        result (executar source)]
-    (if (:resultado result)
-      (doseq [line (get-in result [:resultado :outputs])]
-        (println line))
-      (doseq [error (or (:erros result) [result])]
-        (println (format-error error source))))))
+                 exemplo)]
+    (System/exit (rodar source))))

@@ -108,8 +108,14 @@
 (defn- p-lexeme [parser]
   (p-map second (p-seq (p-spaces) parser (p-spaces))))
 
-(defn- token [text]
-  (p-lexeme (p-string text)))
+(defn- token
+  "Palavras-chave exigem fronteira de palavra (como no Lark); símbolos não."
+  [text]
+  (p-lexeme
+   (if (Character/isLetter (.charAt ^String text 0))
+     (p-regex (re-pattern (str (java.util.regex.Pattern/quote text) "(?![a-zA-Z0-9_])"))
+              (pr-str text))
+     (p-string text))))
 
 (defn- located [parser f]
   (fn [state]
@@ -120,8 +126,7 @@
         result))))
 
 (def ^:private p-name
-  (p-map identity
-         (p-lexeme (p-regex #"[a-zA-Z_][a-zA-Z0-9_]*" "identificador"))))
+  (p-lexeme (p-regex #"[a-zA-Z_][a-zA-Z0-9_]*" "identificador")))
 
 ;; Um inteiro é prefixo de um decimal; a alternativa mais longa vem primeiro.
 (def ^:private p-decimal (p-regex #"-?[0-9]+\.[0-9]+" "número decimal"))

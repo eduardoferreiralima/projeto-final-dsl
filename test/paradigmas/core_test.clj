@@ -5,9 +5,27 @@
             [paradigmas.parser :as parser]
             [paradigmas.type-checker :as type-checker]))
 
-(deftest saudacao-deve-formatar-o-nome
-  (is (= "Olá, Paradigmas!"
-         (core/saudacao "Paradigmas"))))
+(deftest palavras-chave-exigem-fronteira
+  (is (:erro (parser/parse "equacaoexemplo { a = 1; b = 2; c = 1; calcular delta; }")))
+  (is (:erro (parser/parse "equacao e { a = 1; b = 2; c = 1; calcularraizes; }")))
+  (is (:erro (parser/parse "equacao e { a = 1; b = 2; c = 1; mostrar deltax; }")))
+  (is (:ast (parser/parse "equacao e{a=1;b=2;c=1;calcular delta;}"))))
+
+(deftest rodar-devolve-status-e-posicao-de-erro
+  (let [saida (fn [fonte]
+                (let [status (atom nil)
+                      texto (with-out-str (reset! status (core/rodar fonte)))]
+                  [@status texto]))
+        [ok-status ok-texto] (saida core/exemplo)
+        [sint-status sint-texto] (saida "equacao e {\n  a = 1\n  b = 2; c = 1; calcular delta; }")
+        [sem-status sem-texto] (saida "equacao e { a = 1; b = 2; c = 1; calcular raizes; }")]
+    (is (= 0 ok-status))
+    (is (= "x1 = 3\nx2 = 2\n" (clojure.string/replace ok-texto "\r\n" "\n")))
+    (is (= 1 sint-status))
+    (is (.contains ^String sint-texto "na linha 3, coluna 3"))
+    (is (= 1 sem-status))
+    (is (.contains ^String sem-texto "calcule o delta antes das raízes"))
+    (is (= 1 (first (saida "equacao e { a = 1; b = 0; c = 1; calcular delta; calcular raizes; }"))))))
 
 (deftest combinadores-basicos
   (let [state {:source "abc" :pos 0}]
