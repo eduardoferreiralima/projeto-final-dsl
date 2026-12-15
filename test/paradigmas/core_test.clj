@@ -88,7 +88,15 @@
     (is (= (.indexOf source "a =") (:pos erro)))
     (is (= :tipo (:tipo erro-tipo)))
     (is (= "a deve ser número" (:mensagem erro-tipo)))
-    (is (:erro (parser/parse "equacao t { a = \"um\"; b = 2; c = 1; calcular delta; }")))))
+    (let [input "equacao t { a = \"um\"; b = 2; c = 1; calcular delta; }"
+          result (core/executar input)]
+      (is (= "um" (get-in result [:ast :coeficientes :a])))
+      (is (= :tipo (get-in result [:erros 0 :tipo])))
+      (is (= (.indexOf input "a =") (get-in result [:erros 0 :pos])))
+      (is (nil? (:resultado result))))))
+
+(deftest texto-malformado-e-erro-sintatico
+  (is (:erro (parser/parse "equacao t { a = \"um; b = 2; c = 1; calcular delta; }"))))
 
 (deftest exemplo-coeficiente-decimal
   (let [result (core/executar "equacao decimal { a = 0.5; b = -3; c = 1; calcular delta; calcular raizes; mostrar resultado; }")
@@ -96,3 +104,21 @@
     (is (number? x1))
     (is (< (Math/abs (- x1 5.645751311064591)) 1.0e-10))
     (is (< (Math/abs (- x2 0.3542486889354093)) 1.0e-10))))
+
+(deftest ordem-da-regra-numerica
+  (let [decimal @#'paradigmas.parser/p-decimal
+        inteiro @#'paradigmas.parser/p-integer
+        state {:source "0.5" :pos 0}]
+    (is (= "0.5" (:value ((parser/p-or decimal inteiro) state))))
+    (is (= "0" (:value ((parser/p-or inteiro decimal) state))))
+    (is (= 3 (:pos ((parser/p-or decimal inteiro) state))))
+    (is (= 1 (:pos ((parser/p-or inteiro decimal) state))))))
+
+(deftest exemplos-do-documento-de-tipos
+  (let [programa (fn [a b comandos]
+                   (str "equacao caso { a = " a "; b = " b "; c = 6; " comandos " }"))]
+    (is (empty? (:erros (core/executar (programa 1 -5 "calcular delta;")))))
+    (is (= :semantico (get-in (core/executar (programa 0 -5 "calcular delta;")) [:erros 0 :tipo])))
+    (is (= :semantico (get-in (core/executar (programa 1 -5 "calcular raizes;")) [:erros 0 :tipo])))
+    (is (= :tipo (get-in (core/executar (programa "\"um\"" -5 "calcular delta;")) [:erros 0 :tipo])))
+    (is (= :semantico (get-in (core/executar (programa 1 -5 "mostrar resultado;")) [:erros 0 :tipo])))))

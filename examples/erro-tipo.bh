@@ -1,0 +1,7 @@
+equacao exemplo {
+  a = "um";
+  b = -5;
+  c = 6;
+  calcular delta;
+  mostrar delta;
+}

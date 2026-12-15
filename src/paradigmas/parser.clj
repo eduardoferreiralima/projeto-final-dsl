@@ -123,13 +123,24 @@
   (p-map identity
          (p-lexeme (p-regex #"[a-zA-Z_][a-zA-Z0-9_]*" "identificador"))))
 
+;; Um inteiro é prefixo de um decimal; a alternativa mais longa vem primeiro.
+(def ^:private p-decimal (p-regex #"-?[0-9]+\.[0-9]+" "número decimal"))
+(def ^:private p-integer (p-regex #"-?[0-9]+" "número inteiro"))
 (def ^:private p-number
   (p-map (fn [value] (Double/parseDouble value))
-         (p-lexeme (p-regex #"-?[0-9]+(?:\.[0-9]+)?" "número"))))
+         (p-lexeme (p-or p-decimal p-integer))))
+
+;; Texto é reconhecido sintaticamente para que o verificador apresente
+;; erros de tipo; coeficientes válidos continuam sendo exclusivamente números.
+(def ^:private p-text
+  (p-map #(subs % 1 (dec (count %)))
+         (p-lexeme (p-regex #"\"[^\"\r\n]*\"" "texto entre aspas"))))
+
+(def ^:private p-value (p-or p-number p-text))
 
 (defn- assignment [coefficient]
   (located (p-map (fn [[_ _ value _]] [coefficient value])
-                  (p-seq (token (name coefficient)) (token "=") p-number (token ";")))
+                  (p-seq (token (name coefficient)) (token "=") p-value (token ";")))
            (fn [[key value] pos] {:chave key :valor value :pos pos})))
 
 (def ^:private p-coefficients
