@@ -64,6 +64,7 @@ TEXTO:  "\"" [^"\r\n]* "\""
 - `src/paradigmas/interpreter.clj`: interpreta a AST e devolve as linhas de saída, sem imprimir.
 - `src/paradigmas/core.clj`: compõe as etapas; `rodar` e `-main` são a borda de entrada e saída.
 - `test/paradigmas/core_test.clj`: testes dos combinadores, parser, verificador, interpretador e da interface.
+- `fase-1/`: primeira fase, com a descrição da DSL e a gramática em `.docx` e a implementação em Python com Lark.
 - `examples/`: programas `.bh` (válido, erro de sintaxe, semântico e de tipo) e `demonstrar-ast.clj`, que imprime a AST.
 
 ## Contrato
