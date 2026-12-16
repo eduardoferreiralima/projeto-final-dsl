@@ -35,6 +35,25 @@ equacao exemplo {
 }
 ```
 
+## Gramática (EBNF)
+
+Notação da fase 1 (Lark), com a extensão desta fase (`valor` aceita `TEXTO`). Cada regra corresponde a um combinador em `src/paradigmas/parser.clj`.
+
+```text
+start: programa
+programa: "equacao" NOME "{" coeficientes comando+ "}"
+coeficientes: atribuicao_a atribuicao_b atribuicao_c
+atribuicao_a: "a" "=" valor ";"     (idem para b e c)
+valor: NUMERO | TEXTO
+comando: "calcular" "delta" ";"
+       | "calcular" "raizes" ";"
+       | "mostrar" alvo ";"
+alvo: "delta" | "raizes" | "resultado"
+NOME:   [a-zA-Z_][a-zA-Z0-9_]*
+NUMERO: -?[0-9]+(\.[0-9]+)?
+TEXTO:  "\"" [^"\r\n]* "\""
+```
+
 ## Organização
 
 - `src/paradigmas/parser.clj`: combinadores reutilizáveis (`p-char`, `p-string`, `p-regex`, `p-seq`, `p-or`, `p-many`, `p-many1`, `p-optional`, `p-map`), gramática e geração da AST.
@@ -44,14 +63,13 @@ equacao exemplo {
 - `test/paradigmas/core_test.clj`: testes dos combinadores, parser, verificador semântico e interpretador.
 - `examples/duas-raizes.bh`: exemplo executável da DSL.
 - `fase-1/`: código Python e documentação da primeira fase.
-- `docs/`: enunciado do projeto final.
+- `docs/`: enunciado do projeto final, relatório em PDF e `gerar_relatorio.py`, que o produz a partir do Markdown.
 - `RELATORIO_FINAL_BHASKARADSL.md`: relatório acadêmico final.
 - `RELATORIO_IMPLEMENTACAO_CLOJURE.md`: histórico de implementação e validação.
 - `ROTEIRO_APRESENTACAO_BHASKARADSL.md`: roteiro de apresentação e demonstração.
 - `ROTEIRO_VIDEO.md`: roteiro cena a cena do vídeo (comandos, falas, tempos e checklist de gravação).
 - `ESTUDO_CODIGO.md`: explicação de cada função e perguntas prováveis para a apresentação.
 - `preparar-gravacao.ps1`: prepara o terminal e confere testes e exemplos antes de gravar. `demo.ps1`: alternativa que executa a demonstração sozinha.
-- `docs/Relatorio_Final_BhaskaraDSL.pdf`: relatório formatado em três páginas, gerado por `docs/gerar_relatorio.py`.
 - `CONTRIBUTING.md`: convenção de commits e orientações de contribuição.
 
 O comando principal termina com código 0 em sucesso e 1 em qualquer erro (sintaxe, tipo ou semântica). Palavras-chave exigem fronteira de palavra: `calcularraizes;` é erro sintático.
